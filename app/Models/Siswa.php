@@ -19,5 +19,6 @@ class Siswa extends Model
         'nama',
         'kelas',
         'jurusan',
+        'username',
     ];
 }

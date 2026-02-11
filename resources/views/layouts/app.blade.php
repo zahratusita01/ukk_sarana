@@ -19,6 +19,7 @@
 
     <!-- Custom styles for this template-->
     <link href="{{ asset('/') }}sbadmin2/css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="{{ asset('/') }}css/overrides.css" rel="stylesheet">
 
 </head>
 
@@ -96,5 +97,6 @@
     <!-- Custom scripts for all pages-->
     <script src="{{ asset('/') }}sbadmin2/js/sb-admin-2.min.js"></script>
 
+    @stack('scripts')
 </body>
 </html>

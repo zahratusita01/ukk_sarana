@@ -33,4 +33,16 @@
     @error('jurusan')<div class="text-danger">{{ $message }}</div>@enderror
 </div>
 
+<div class="form-group">
+    <label for="username">Username</label>
+    <input type="text" name="username" id="username" class="form-control" value="{{ old('username', $siswa->username ?? '') }}" required>
+    @error('username')<div class="text-danger">{{ $message }}</div>@enderror
+</div>
+
+<div class="form-group">
+    <label for="password">Password</label>
+    <input type="password" name="password" id="password" class="form-control" placeholder="Isi password untuk akun siswa" {{ isset($siswa) ? '' : 'required' }}>
+    @error('password')<div class="text-danger">{{ $message }}</div>@enderror
+</div>
+
 <button type="submit" class="btn btn-primary">Simpan</button>

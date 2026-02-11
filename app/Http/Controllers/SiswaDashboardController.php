@@ -21,8 +21,9 @@ class SiswaDashboardController extends Controller
 
         $totalAspirasi = InputAspirasi::where('nis', $nis)->count();
         $aspirasiPending = InputAspirasi::where('nis', $nis)->whereIn('status', ['Aktif', 'Menunggu'])->count();
+        $aspirasiProses = InputAspirasi::where('nis', $nis)->where('status', 'Proses')->count();
         $aspirasiSelesai = InputAspirasi::where('nis', $nis)->where('status', 'Selesai')->count();
 
-        return view('siswa.dashboard', compact('siswa', 'totalAspirasi', 'aspirasiPending', 'aspirasiSelesai'));
+        return view('siswa.dashboard', compact('siswa', 'totalAspirasi', 'aspirasiPending', 'aspirasiProses', 'aspirasiSelesai'));
     }
 }

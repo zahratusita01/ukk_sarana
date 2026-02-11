@@ -6,52 +6,76 @@
     <!-- Page Heading -->
     <h1 class="h3 mb-4 text-gray-800">Input Aspirasi</h1>
 
+    <div class="d-flex justify-content-end mb-3">
+        <a href="{{ route('siswa.aspirasi.tambah') }}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Tambah Aspirasi</a>
+    </div>
+
+    <!-- Daftar Aspirasi (Menunggu / Proses) -->
     <div class="card shadow mb-4">
         <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Form Aspirasi</h6>
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-list"></i> Aspirasi Menunggu / Dalam Proses</h6>
         </div>
         <div class="card-body">
-            <form action="{{ route('siswa.aspirasi.store') }}" method="POST" enctype="multipart/form-data" id="aspirasiForm">
-                @csrf
-                <div class="form-group">
-                    <label for="id_kategori">Kategori</label>
-                    <select name="id_kategori" class="form-control @error('id_kategori') is-invalid @enderror" id="id_kategori" required>
-                        <option value="">Pilih Kategori</option>
-                        @foreach($kategoris as $kategori)
-                            <option value="{{ $kategori->id_kategori }}" {{ old('id_kategori') == $kategori->id_kategori ? 'selected' : '' }}>{{ $kategori->ket_kategori }}</option>
-                        @endforeach
-                    </select>
-                    @error('id_kategori')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-                <div class="form-group">
-                    <label for="lokasi">Lokasi</label>
-                    <input type="text" name="lokasi" class="form-control @error('lokasi') is-invalid @enderror" value="{{ old('lokasi') }}" placeholder="Masukkan lokasi aspirasi" required>
-                    @error('lokasi')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-                <div class="form-group">
-                    <label for="ket">Keterangan</label>
-                    <textarea name="ket" class="form-control @error('ket') is-invalid @enderror" rows="4" placeholder="Jelaskan aspirasi Anda" required>{{ old('ket') }}</textarea>
-                    @error('ket')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-                <div class="form-group">
-                    <label for="gambar">Upload Gambar (Opsional)</label>
-                    <input type="file" name="gambar" class="form-control-file @error('gambar') is-invalid @enderror" accept="image/*">
-                    <small class="form-text text-muted">Upload gambar terkait aspirasi (max 2MB, format: jpg, png, jpeg)</small>
-                    @error('gambar')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-                <button type="submit" class="btn btn-primary" id="submitBtn">Kirim Aspirasi</button>
-                <a href="{{ route('siswa.dashboard') }}" class="btn btn-secondary">Batal</a>
-            </form>
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Tanggal</th>
+                            <th>Kategori</th>
+                            <th>Lokasi</th>
+                            <th>Keterangan</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if(isset($pendingAspirasis) && $pendingAspirasis->count())
+                            @foreach($pendingAspirasis as $index => $aspirasi)
+                            <tr>
+                                <td>{{ $index + 1 }}</td>
+                                <td>{{ $aspirasi->created_at->format('d/m/Y') }}</td>
+                                <td>{{ $aspirasi->kategori->ket_kategori ?? 'N/A' }}</td>
+                                <td>{{ $aspirasi->lokasi }}</td>
+                                <td>{{ Str::limit($aspirasi->ket, 50) }}</td>
+                                <td>
+                                    @php
+                                        $statusDisplay = $aspirasi->status;
+                                        if ($aspirasi->status == 'Aktif') $statusDisplay = 'Menunggu';
+                                    @endphp
+
+                                    @if($statusDisplay == 'Menunggu')
+                                        <span class="badge badge-warning">Menunggu</span>
+                                    @elseif($statusDisplay == 'Proses')
+                                        <span class="badge badge-info">Proses</span>
+                                    @else
+                                        <span class="badge badge-secondary">{{ $statusDisplay ?? 'N/A' }}</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    <a href="{{ route('siswa.aspirasi.show', $aspirasi) }}" class="btn btn-info btn-sm"><i class="fas fa-eye"></i> Lihat</a>
+                                    @if($statusDisplay != 'Selesai')
+                                        <a href="{{ route('siswa.aspirasi.edit', $aspirasi) }}" class="btn btn-warning btn-sm"><i class="fas fa-edit"></i> Edit</a>
+                                        <form action="{{ route('siswa.aspirasi.destroy', $aspirasi) }}" method="POST" style="display:inline-block" onsubmit="return confirm('Yakin ingin menghapus aspirasi ini?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i> Hapus</button>
+                                        </form>
+                                    @endif
+                                </td>
+                            </tr>
+                            @endforeach
+                        @else
+                            <tr><td colspan="7">Belum ada aspirasi dalam proses atau menunggu.</td></tr>
+                        @endif
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
+
+    <!-- Form moved to separate 'tambah' page -->
 
 </div>
 @endsection

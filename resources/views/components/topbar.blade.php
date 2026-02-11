@@ -16,8 +16,10 @@
             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 <span class="mr-2 d-none d-lg-inline text-gray-600 small">
-                    @if(session('siswa_nama'))
-                        {{ session('siswa_nama') }}
+                    @if(session('siswa_nis'))
+                        <strong>{{ session('siswa_nama') }}</strong>
+                        <span class="badge badge-info ml-2">SISWA</span>
+                        <div class="small text-muted">NIS: {{ session('siswa_nis') }}</div>
                     @elseif(auth()->user())
                         {{ auth()->user()->name ?? auth()->user()->username }}
                     @endif

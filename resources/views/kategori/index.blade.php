@@ -18,29 +18,29 @@
     <!-- DataTales Example -->
     <div class="card shadow mb-4">
         <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Data Kategori</h6>
+            <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-list"></i> Daftar Kategori</h6>
         </div>
         <div class="card-body">
             <div class="table-responsive">
                 <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
-                    <thead>
+                    <thead style="background-color: #ffffff;">
                         <tr>
-                            <th>No</th>
-                            <th>Nama</th>
+                            <th style="text-align: center;">No</th>
+                            <th>Kategori</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($kategoris as $kategori)
                         <tr>
-                            <td>{{ $loop->iteration + ($kategoris->currentPage()-1)*$kategoris->perPage() }}</td>
+                            <td style="text-align: center;">{{ $loop->iteration + ($kategoris->currentPage()-1)*$kategoris->perPage() }}</td>
                             <td>{{ $kategori->ket_kategori }}</td>
                             <td>
-                                <a href="{{ route('kategori.edit', $kategori->id_kategori) }}" class="btn btn-warning btn-sm">Edit</a>
+                                <a href="{{ route('kategori.edit', $kategori->id_kategori) }}" class="btn btn-warning btn-sm"><i class="fas fa-edit"></i> Edit</a>
                                 <form action="{{ route('kategori.destroy', $kategori->id_kategori) }}" method="POST" style="display:inline;">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Yakin hapus?')">Hapus</button>
+                                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Yakin hapus?')"><i class="fas fa-trash"></i> Hapus</button>
                                 </form>
                             </td>
                         </tr>

@@ -42,32 +42,11 @@ class LoginController extends Controller
      */
     public function login(\Illuminate\Http\Request $request)
     {
-        // Determine login type: prefer explicit role input from JS, fallback to NIS presence
-        $role = $request->input('role');
-        if (!$role) {
-            $role = $request->filled('nis') ? 'siswa' : 'admin';
-        }
-        $request->merge(['role' => $role]);
-
-        // Custom validation based on role
-        if ($request->role === 'siswa') {
-            // For siswa allow login with only NIS; kelas/jurusan are optional and used for extra verification
-            $request->validate([
-                'nis' => 'required|integer',
-                'kelas' => 'nullable|string',
-                'jurusan' => 'nullable|string',
-            ], [
-                'nis.required' => 'NIS wajib diisi untuk siswa.',
-            ]);
-        } else {
-            $request->validate([
-                'username' => 'required|string',
-                'password' => 'required|string',
-            ], [
-                'username.required' => 'Username wajib diisi untuk admin.',
-                'password.required' => 'Password wajib diisi untuk admin.',
-            ]);
-        }
+        // Unified username/password login (detect role from users table)
+        $request->validate([
+            'username' => 'required|string',
+            'password' => 'required|string',
+        ]);
 
         // If the class is using the ThrottlesLogins trait, we can automatically throttle
         // the login attempts for this application.
@@ -77,62 +56,26 @@ class LoginController extends Controller
             return $this->sendLockoutResponse($request);
         }
 
-        if ($request->role === 'siswa') {
-            // Authentication for siswa
-            $nis = (int) trim($request->nis);
-            $kelas = trim($request->kelas);
-            $jurusan = trim($request->jurusan);
+        // Attempt authentication using users table
+        \Log::info('Login attempt for username', ['username' => $request->username]);
 
-            // Find siswa by NIS first
-            $siswa = \App\Models\Siswa::where('nis', $nis)->first();
+        if ($this->attemptLogin($request)) {
+            $user = auth()->user();
+            \Log::info('Login success', ['username' => $user->username, 'role' => $user->role]);
 
-            \Log::info('Siswa login attempt', [
-                'nis' => $nis,
-                'kelas' => $kelas,
-                'jurusan' => $jurusan,
-                'siswa_found' => $siswa ? 'yes' : 'no'
-            ]);
-
-            if ($siswa) {
-                // If kelas/jurusan provided, verify they match the record (best-effort)
-                if ($kelas && trim($siswa->kelas) !== trim($kelas)) {
-                    \Log::info('Siswa login failed - kelas mismatch', ['db_kelas' => $siswa->kelas, 'given' => $kelas]);
-                    $this->incrementLoginAttempts($request);
-                    return redirect()->back()
-                        ->withInput($request->only('nis', 'kelas', 'jurusan'))
-                        ->withErrors(['login' => 'Kelas tidak sesuai dengan data siswa.']);
+            // If siswa, load siswa record by username and set session vars
+            if ($user->role === 'siswa') {
+                $siswa = \App\Models\Siswa::where('username', $user->username)->first();
+                if ($siswa) {
+                    session(['siswa_nis' => $siswa->nis, 'siswa_nama' => $siswa->nama, 'role' => 'siswa']);
                 }
-                if ($jurusan && trim($siswa->jurusan) !== trim($jurusan)) {
-                    \Log::info('Siswa login failed - jurusan mismatch', ['db_jurusan' => $siswa->jurusan, 'given' => $jurusan]);
-                    $this->incrementLoginAttempts($request);
-                    return redirect()->back()
-                        ->withInput($request->only('nis', 'kelas', 'jurusan'))
-                        ->withErrors(['login' => 'Jurusan tidak sesuai dengan data siswa.']);
-                }
-
-                // All good: set session and login as siswa (no auth guard)
-                session(['siswa_nis' => $siswa->nis, 'siswa_nama' => $siswa->nama, 'role' => 'siswa']);
-                \Log::info('Siswa login success', ['nis' => $nis]);
-                return redirect()->intended('/siswa/dashboard');
-            } else {
-                \Log::info('Siswa login failed - not found');
-                $this->incrementLoginAttempts($request);
-                return redirect()->back()
-                    ->withInput($request->only('nis', 'kelas', 'jurusan'))
-                    ->withErrors(['login' => 'NIS tidak ditemukan. Periksa kembali data Anda atau hubungi admin.']);
             }
+
+            return $this->sendLoginResponse($request);
         } else {
-            // Standard authentication for admin
-            \Log::info('Admin login attempt', ['username' => $request->username]);
-            
-            if ($this->attemptLogin($request)) {
-                \Log::info('Admin login success');
-                return $this->sendLoginResponse($request);
-            } else {
-                \Log::info('Admin login failed');
-                $this->incrementLoginAttempts($request);
-                return $this->sendFailedLoginResponse($request);
-            }
+            \Log::info('Login failed for username', ['username' => $request->username]);
+            $this->incrementLoginAttempts($request);
+            return $this->sendFailedLoginResponse($request);
         }
     }
 

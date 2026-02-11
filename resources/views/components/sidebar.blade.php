@@ -34,6 +34,10 @@
 
     @if(session('siswa_nis'))
         <!-- Siswa Menu -->
+        <div class="sidebar-heading">
+            MENU SISWA
+        </div>
+        
         <!-- Nav Item - Input Aspirasi -->
         <li class="nav-item">
             <a class="nav-link" href="{{ route('siswa.aspirasi.create') }}">
@@ -46,7 +50,7 @@
         <li class="nav-item">
             <a class="nav-link" href="{{ route('siswa.riwayat') }}">
                 <i class="fas fa-fw fa-history"></i>
-                <span>Riwayat Aspirasi</span>
+                <span>Riwayat Pengaduan</span>
             </a>
         </li>
     @elseif(auth()->user() && auth()->user()->role === 'admin')
@@ -76,6 +80,10 @@
         </li>
     @else
         <!-- Siswa Menu -->
+        <div class="sidebar-heading">
+            MENU SISWA
+        </div>
+        
         <!-- Nav Item - Input Aspirasi -->
         <li class="nav-item">
             <a class="nav-link" href="{{ route('siswa.aspirasi.create') }}">
@@ -88,18 +96,21 @@
         <li class="nav-item">
             <a class="nav-link" href="{{ route('siswa.riwayat') }}">
                 <i class="fas fa-fw fa-history"></i>
-                <span>Riwayat Aspirasi</span>
+                <span>Riwayat Pengaduan</span>
             </a>
         </li>
     @endif
 
     <hr class="sidebar-divider d-none d-md-block">
 
-    <!-- Nav Item - Logout -->
+    <!-- AKUN Section -->
+    <div class="sidebar-heading">
+        AKUN
+    </div>
     <li class="nav-item">
         <a class="nav-link" href="{{ route('logout') }}" onclick="event.preventDefault();document.getElementById('logout-form').submit();">
             <i class="fas fa-fw fa-sign-out-alt"></i>
-            <span>Logout</span>
+            <span>Keluar</span>
         </a>
         <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
             @csrf
